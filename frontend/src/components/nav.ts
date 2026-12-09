@@ -3,6 +3,7 @@ import {
   IconRocket, IconRouter, IconSettings, IconUpload,
 } from '@tabler/icons-react';
 
+import { FIELDKIT_GROUP } from '../fieldkit/nav';  // FieldKit touch point (FIELDKIT.md)
 import { paths } from '../paths';
 
 export interface NavItem { to: string; label: string; icon: typeof IconHome }
@@ -21,6 +22,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: paths.systems, label: 'Systems', icon: IconFolders },
     ],
   },
+  FIELDKIT_GROUP,  // FieldKit touch point (FIELDKIT.md)
   {
     label: 'Setup',
     items: [

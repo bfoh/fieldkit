@@ -19,6 +19,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { StageSystemPage } from './pages/StageSystemPage';
 import { StagingPage } from './pages/StagingPage';
 import { TopologyPage } from './pages/TopologyPage';
+import { fieldkitRoutes } from './fieldkit/routes';  // FieldKit touch point (FIELDKIT.md)
 import { paths } from './paths';
 
 const withQuery = (path: string, query: URLSearchParams) => (query.toString() ? `${path}?${query}` : path);
@@ -63,6 +64,7 @@ export const routes: RouteObject[] = [
           { path: 'topology', element: <TopologyPage /> },
           { path: 'audit', element: <AuditPage /> },
           { path: 'settings', element: <SettingsPage /> },
+          ...fieldkitRoutes,  // FieldKit touch point (FIELDKIT.md)
           // Addresses before D-120.
           { path: 'projects', element: <Moved to={(_, q) => withQuery(paths.systems, q)} /> },
           { path: 'projects/:projectId', element: <Moved to={(p, q) => withQuery(`/systems/${p.projectId}`, q)} /> },

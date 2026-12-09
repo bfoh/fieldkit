@@ -4,5 +4,7 @@ from fastapi import APIRouter
 
 
 def routers() -> list[APIRouter]:
-    """FieldKit's routers. None yet: the first module (serial-number sweep) adds its own."""
-    return []
+    """FieldKit's routers, each under /api/fieldkit/."""
+    from fieldkit.api import sweep
+
+    return [sweep.router]

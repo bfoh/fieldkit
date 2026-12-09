@@ -3,7 +3,7 @@
 FieldKit is UNDM plus the ZNV-FieldKit modules: serial-number sweep, AI handoff bundle, KeePass
 logins, and the zone network sheet with adapter setup. It is a separate app; UNDM stays a
 standalone app in `bfoh/netflow`. What FieldKit changes and how it follows UNDM: `FIELDKIT.md`.
-Status: `docs/fieldkit/STATUS.md` (today: the app itself; the modules follow one by one).
+Status: `docs/fieldkit/STATUS.md` (today: the serial-number sweep; the other modules follow).
 
 ## Start FieldKit on Windows (beside UNDM)
 FieldKit uses its own ports (8010 and 5180), database and logins, so UNDM can keep running.
@@ -15,10 +15,16 @@ py -3 -m venv .venv
 .venv\Scripts\pip install -e ".[dev]"
 Copy-Item .env.example .env
 .venv\Scripts\alembic upgrade head
+.venv\Scripts\alembic -c fieldkit_alembic.ini upgrade head
 .venv\Scripts\uvicorn --factory undm.api.app:app_factory --host 127.0.0.1 --port 8010
 ```
 `Copy-Item .env.example .env` only on the first install: it sets FieldKit's own SQLite file
-(`fieldkit-dev.db`). Later starts need only the last line.
+(`fieldkit-dev.db`). The two `alembic` lines create UNDM's tables and FieldKit's own. Later
+starts need only the last line.
+
+**After pulling a new FieldKit version** (`git pull`): stop the backend, then in `backend` run
+`.venv\Scripts\pip install -e ".[dev]"` and both `alembic` lines again, and in `frontend`
+`npm ci`.
 
 Frontend (PowerShell window 2):
 ```powershell
