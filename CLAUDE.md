@@ -1,4 +1,29 @@
-# CLAUDE.md — Universal Network Deployment Manager (UNDM)
+# CLAUDE.md — FieldKit (built on UNDM)
+
+## FieldKit first
+This repository is **FieldKit**: a full copy of UNDM (`bfoh/netflow`) that follows UNDM, plus
+FieldKit's own modules (F-001 in `docs/fieldkit/DECISIONS.md`). Read `FIELDKIT.md`,
+`docs/fieldkit/STATUS.md` and `docs/fieldkit/DECISIONS.md` first, then the UNDM rules below,
+which all still apply.
+
+- **Never push to `bfoh/netflow`.** UNDM's changes come in by `git merge` (`FIELDKIT.md`).
+- **FieldKit's code goes in its own places:** `backend/src/fieldkit/`, `frontend/src/fieldkit/`,
+  `docs/fieldkit/` (decisions F-001 onwards), its own migrations. `fieldkit` may import `undm`;
+  `undm` imports only `fieldkit.api.routers`.
+- **Touch points:** change a UNDM file only where FieldKit cannot work otherwise, keep the change
+  to a few lines marked `FieldKit touch point (FIELDKIT.md)`, and add it to `FIELDKIT.md`'s list.
+- **One exception to UNDM's rules: the laptop's network adapters.** FieldKit may change them, only
+  through its adapter module: preview, confirmation, current state recorded first, Restore
+  adapters, audit; only adapters a technician assigned; never Wi-Fi or the corporate adapter.
+  No other part of FieldKit changes the PC.
+- **No AI connection.** The AI handoff bundle is reviewed by a person and exported; FieldKit
+  never sends anything to an AI tool.
+- **KeePass:** read-only, opened per session, resolved at use time; no password from it is ever
+  stored, logged or audited.
+
+---
+
+# UNDM rules (unchanged from UNDM)
 
 Read this file, then `docs/DEVELOPMENT_STATUS.md`, before starting work in a new session.
 Do not rely on conversational memory for project state.

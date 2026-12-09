@@ -21,7 +21,8 @@ from keyring.errors import KeyringError, PasswordDeleteError
 
 from undm.drivers.base import Credentials
 
-KEYRING_SERVICE = "UNDM"
+# FieldKit touch point (FIELDKIT.md): its own logins, apart from UNDM's on the same PC.
+KEYRING_SERVICE = "FieldKit"
 PROVIDERS = ("keyring", "env")
 
 

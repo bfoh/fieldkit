@@ -9,6 +9,8 @@ import pytest
 from api_helpers import make_client
 from memory_keyring import MemoryKeyring
 
+from undm.security.credentials import KEYRING_SERVICE
+
 PASSWORD = "Example-Only-Shared-1"
 
 
@@ -268,8 +270,8 @@ def test_the_systems_logins_become_logins_for_all_systems_under_clear_names(clie
     with factory() as s:
         t = s.get(DeploymentTargetRecord, target)
         assert t.credential_after_ref_id == a1 and t.secret_refs == {"vpn > tun1 > psksecret": a1}
-    assert keyring.get_password("UNDM", f"credential/{a2}") is None  # its copy is gone
-    assert keyring.get_password("UNDM", f"credential/{a1}") is not None
+    assert keyring.get_password(KEYRING_SERVICE, f"credential/{a2}") is None  # its copy is gone
+    assert keyring.get_password(KEYRING_SERVICE, f"credential/{a1}") is not None
     audit = c.get("/api/audit").text
     assert "credential_ref.share_all" in audit
     assert all(secret not in audit + r.text for secret in (PASSWORD, OLD, PSK))

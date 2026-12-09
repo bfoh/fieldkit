@@ -1,3 +1,41 @@
+# FieldKit
+
+FieldKit is UNDM plus the ZNV-FieldKit modules: serial-number sweep, AI handoff bundle, KeePass
+logins, and the zone network sheet with adapter setup. It is a separate app; UNDM stays a
+standalone app in `bfoh/netflow`. What FieldKit changes and how it follows UNDM: `FIELDKIT.md`.
+Status: `docs/fieldkit/STATUS.md` (today: the app itself; the modules follow one by one).
+
+## Start FieldKit on Windows (beside UNDM)
+FieldKit uses its own ports (8010 and 5180), database and logins, so UNDM can keep running.
+
+Backend (PowerShell window 1):
+```powershell
+cd fieldkit\backend
+py -3 -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+Copy-Item .env.example .env
+.venv\Scripts\alembic upgrade head
+.venv\Scripts\uvicorn --factory undm.api.app:app_factory --host 127.0.0.1 --port 8010
+```
+`Copy-Item .env.example .env` only on the first install: it sets FieldKit's own SQLite file
+(`fieldkit-dev.db`). Later starts need only the last line.
+
+Frontend (PowerShell window 2):
+```powershell
+cd fieldkit\frontend
+npm ci
+npm run dev
+```
+Open http://127.0.0.1:5180. API documentation: http://127.0.0.1:5180/api/docs.
+
+FieldKit starts empty: add your logins under Settings → Logins (they are kept apart from UNDM's),
+or bring a system over with UNDM's system export and import.
+
+Everything below is UNDM's own README and applies to FieldKit's copy of UNDM, with FieldKit's
+ports (8010, 5180) instead of 8000 and 5173.
+
+---
+
 # UNDM — Universal Network Deployment Manager
 
 Vendor-neutral network deployment platform: describe what each device should do,

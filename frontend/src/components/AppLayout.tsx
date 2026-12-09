@@ -113,8 +113,8 @@ export function AppLayout() {
           <Group gap="sm" wrap="nowrap">
             <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
             <IconActivity size={22} color="var(--mantine-primary-color-filled)" aria-hidden />
-            <Text fw={700}>UNDM</Text>
-            <Text c="dimmed" size="sm" visibleFrom="md">Universal Network Deployment Manager</Text>
+            <Text fw={700}>FieldKit</Text>
+            <Text c="dimmed" size="sm" visibleFrom="md">Built on UNDM</Text>
           </Group>
           <Group gap="sm" wrap="nowrap">
             <Text size="sm" c="dimmed" visibleFrom="xs">

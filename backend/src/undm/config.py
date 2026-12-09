@@ -29,9 +29,9 @@ class Settings(BaseSettings):
     allow_production_read_only: bool = False
     allow_production_deployments: bool = False
     # Where uploaded firmware images are stored.
-    data_dir: str = "./undm-data"
+    data_dir: str = "./fieldkit-data"  # FieldKit touch point (FIELDKIT.md)
     max_firmware_bytes: int = 4 * 1024**3
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    cors_origins: list[str] = ["http://localhost:5180", "http://127.0.0.1:5180"]
     log_level: str = "INFO"
 
 

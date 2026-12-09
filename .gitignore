@@ -14,6 +14,7 @@ backend/dist/
 *.db
 *.sqlite3
 backend/undm-dev.db
+backend/fieldkit-dev.db
 
 # Node / frontend
 node_modules/
@@ -35,3 +36,4 @@ reference-material/
 
 # Firmware repository storage (UNDM_DATA_DIR)
 undm-data/
+fieldkit-data/

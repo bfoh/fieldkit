@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
+from fieldkit.api import routers as fieldkit_routers
 from undm import __version__
 from undm.api.routers import (
     deployments,
@@ -62,7 +63,7 @@ def create_app(
         app.state.deployment_jobs.stop_all("application shutdown")
 
     app = FastAPI(
-        title="Universal Network Deployment Manager",
+        title="FieldKit (built on UNDM)",
         version=__version__,
         description="Vendor-neutral network design, configuration and deployment API.",
         lifespan=lifespan,
@@ -109,7 +110,8 @@ def create_app(
     for r in (system.router, projects.router, projects.credentials_router,
               projects.settings_router, devices.router,
               deployments.router, firmware.router, topology.router, provisioning.router,
-              systems.router, templates.router, guided.router, troubleshoot.router):
+              systems.router, templates.router, guided.router, troubleshoot.router,
+              *fieldkit_routers()):  # FieldKit touch point (FIELDKIT.md)
         app.include_router(r)
     return app
 

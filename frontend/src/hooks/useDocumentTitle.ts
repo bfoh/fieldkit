@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export const APP_NAME = 'UNDM';
+export const APP_NAME = 'FieldKit';  // FieldKit touch point (FIELDKIT.md)
 
 /** The browser tab says where you are (WCAG 2.4.2). */
 export function useDocumentTitle(title: string) {

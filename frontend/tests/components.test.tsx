@@ -8,6 +8,7 @@ import { Notice } from '../src/components/Notice';
 import { PageHeader } from '../src/components/Page';
 import { ReasonButton } from '../src/components/ReasonButton';
 import { useConfirm } from '../src/hooks/useConfirm';
+import { APP_NAME } from '../src/hooks/useDocumentTitle';
 
 const wrap = (ui: React.ReactNode) => render(<AppProviders queryClient={makeQueryClient(false)}>{ui}</AppProviders>);
 
@@ -27,7 +28,7 @@ describe('accessible building blocks (D-119)', () => {
 
   it('the page title names the browser tab', () => {
     wrap(<PageHeader title="Systems" />);
-    expect(document.title).toBe('Systems · UNDM');
+    expect(document.title).toBe(`Systems · ${APP_NAME}`);  // FieldKit touch point (FIELDKIT.md)
     expect(screen.getByRole('heading', { level: 1, name: 'Systems' })).toBeInTheDocument();
   });
 
