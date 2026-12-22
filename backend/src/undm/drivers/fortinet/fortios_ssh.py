@@ -120,6 +120,9 @@ class FortiOSSsh(SshCliDriver):
     # operation will overwrite the current license and reboot the system! ... (y/n)").
     # Not yet run on 7.6.5 (Q-46): only this question is answered.
     _LICENSE_QUESTION: ClassVar[str] = r"overwrite the current license[\s\S]*\(y/n\)"
+    # Bench, 2026-12-22 (Q-46, D-157): the 101F fetched the license file, printed this and
+    # returned to its prompt, without the documented question and without a restart.
+    _LICENSE_UPDATED: ClassVar[str] = r"Manual License is updated"
     transfer_timeout: ClassVar[float] = 1800.0   # transfer + check + write, until the restart
     question_timeout: ClassVar[float] = 60.0     # silence before the transfer starts
     # After a complete transfer and a quiet minute, check the SSH port this often: a unit
@@ -338,12 +341,15 @@ class FortiOSSsh(SshCliDriver):
 
     # -- files the FortiGate fetches from UNDM -----------------------------------------
     def _device_fetch(self, op: DeviceOperation, path: Path, name: str,
-                      command: Callable[[str], str], question: str, what: str
-                      ) -> OperationResult:
+                      command: Callable[[str], str], question: str, what: str,
+                      done: str | None = None) -> OperationResult:
         """Offer a file, run the command that makes the FortiGate fetch it, confirm once.
 
         Success only when the whole file was fetched, the expected question was answered
-        and the FortiGate then closed the session to restart."""
+        and the FortiGate then closed the session to restart. ``done``: the words with which
+        the unit reports the file in place without asking or restarting (seen on the bench
+        for the license, D-157); then success needs the whole file fetched, those words, the
+        unit back at its prompt and no error-looking line, and no restart is expected."""
         files = self.file_server
         if files is None:
             return OperationResult.failed(op, "No file server is available for this job")
@@ -410,6 +416,15 @@ class FortiOSSsh(SshCliDriver):
                     f"{talk.detail or 'the exchange ended at the ' + talk.ended}). UNDM has "
                     "withdrawn the file, so the FortiGate cannot finish fetching it later.",
                 diagnostics)
+        if (done is not None and "y" not in talk.replies and talk.ended == "prompt"
+                and not self._complaint(talk.output)):
+            said = next((ln.strip() for ln in talk.output.replace("\r", "").split("\n")
+                         if re.search(done, ln)), None)
+            if said:
+                return OperationResult.success(
+                    op, {"restarting": False},
+                    f"The FortiGate fetched the {what} and reported it in place without "
+                    f"asking or restarting: '{said}'.")
         if "y" not in talk.replies:
             return OperationResult.failed(
                 op, "The FortiGate did not ask the expected question, so nothing was "
@@ -535,20 +550,25 @@ class FortiOSSsh(SshCliDriver):
                 return "no_restart", output
             time.sleep(self.poll_interval)
 
-    # -- license file (EXPERIMENTAL, D-100; not yet run on hardware, Q-46) ---------------
+    # -- license file (EXPERIMENTAL, D-100; first bench run 2026-12-22, Q-46, D-157) -----
     license_command = "execute restore manual-license tftp <file> <this PC>"
 
     def load_license(self, path: Path, name: str) -> OperationResult:
+        """Either way is accepted: the documented one (a question answered "y", then a
+        restart) and the bench's (the file taken in place: 'Manual License is updated', back
+        at the prompt, no restart)."""
         op = Op.APPLY_CONFIGURATION
         if r := self._need(op):
             return r
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", name) or "license.lic"
         r = self._device_fetch(op, path, safe,
                                lambda ip: f"execute restore manual-license tftp {safe} {ip}",
-                               self._LICENSE_QUESTION, "license file")
+                               self._LICENSE_QUESTION, "license file",
+                               done=self._LICENSE_UPDATED)
         if r.ok:
+            restarting = bool((r.data or {}).get("restarting", True))
             self._restarting = False  # the wait for its return is the plan's
-            return OperationResult.success(op, {"restarting": True}, r.message)
+            return OperationResult.success(op, {"restarting": restarting}, r.message)
         return r
 
     def stage_firmware(self, image: FirmwareImageRef) -> OperationResult:

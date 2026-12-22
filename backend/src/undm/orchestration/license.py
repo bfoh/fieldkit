@@ -88,6 +88,7 @@ class LicenseOrchestrator(DeploymentOrchestrator):
             raise ApprovalRequiredError("A license load must be approved before it runs")
         for t in dep.targets:
             t.driver.should_stop = dep.stop.is_set
+        restarted_note: dict[str, bool] = {}
         try:
             self._move(dep, S.PREFLIGHT)
             self._check_stop(dep)
@@ -126,6 +127,7 @@ class LicenseOrchestrator(DeploymentOrchestrator):
                                "as expected; check the unit")
                     return dep.state
                 self._emit(dep, "deploy", "ok", r.message or "license loaded", t)
+                restarted = bool((r.data or {}).get("restarting", True))
                 back = self._wait_until_available(dep, t)
                 if not back.ok:
                     self._fail_target(dep, t, "deploy",
@@ -134,14 +136,18 @@ class LicenseOrchestrator(DeploymentOrchestrator):
                                "expected after the license; check it")
                     return dep.state
                 t.state = TargetState.APPLIED
+                if not restarted:
+                    restarted_note[t.device_id] = True
             self._move(dep, S.VERIFYING)
             for t in dep.targets:
                 facts = t.driver.get_device_facts()
                 seen = (f": {facts.data.hostname or '?'}, {facts.data.os_version or '?'}"
                         if facts.ok else "")
                 t.state = TargetState.VERIFIED
-                self._emit(dep, "verify", "ok", f"back after the license load{seen}. Check "
-                           "its license status on the unit's web page (System → FortiGuard)", t)
+                when = ("answering after the license load, without a restart"
+                        if restarted_note.get(t.device_id) else "back after the license load")
+                self._emit(dep, "verify", "ok", f"{when}{seen}. Check its license status on "
+                           "the unit's web page (System → FortiGuard)", t)
             self._move(dep, S.SUCCEEDED)
             return dep.state
         except StopRequested:

@@ -308,6 +308,39 @@ def test_license_file_is_stored_unseen_and_loaded_through_an_approved_plan(bench
     assert entry["details"]["sha256"] == stored["sha256"]
 
 
+def test_license_taken_in_place_without_question_or_restart_as_on_the_bench(bench):
+    """D-157: on the bench (2026-12-22) the 101F fetched the license, said 'FortiGate Manual
+    License is updated' and was back at its prompt: no question, no restart. That is success,
+    not 'Needs attention'."""
+    b = bench
+    b.fg.license_mode = "bench"
+    stored = b.c.post(f"/api/devices/{b.did}/license",
+                      files={"file": ("lab-fw.lic", LICENSE, "application/octet-stream")}).json()
+    dep = b.c.post(f"/api/devices/{b.did}/license-plan",
+                   json={"version_id": stored["id"]}).json()
+    out = run(b, dep)
+    events = messages(out)
+    assert out["state"] == "succeeded", events
+    assert b.fg.license == LICENSE
+    assert "y" not in b.fg.keys and b.fg.restarts == 0  # nothing answered, nothing restarted
+    assert "reported it in place without asking or restarting" in events
+    assert "'FortiGate Manual License is updated'" in events
+    assert "answering after the license load, without a restart" in events
+
+
+def test_license_words_without_the_whole_file_are_not_success(bench):
+    """The words alone are not enough: the file must have been fetched completely."""
+    b = bench
+    b.fg.license_mode = "bench"
+    b.fg.license_fetch = False
+    stored = b.c.post(f"/api/devices/{b.did}/license",
+                      files={"file": ("lab-fw.lic", LICENSE, "application/octet-stream")}).json()
+    dep = b.c.post(f"/api/devices/{b.did}/license-plan",
+                   json={"version_id": stored["id"]}).json()
+    out = run(b, dep)
+    assert out["state"] == "recovery_required", messages(out)
+
+
 def test_an_empty_license_file_or_another_device_s_file_is_refused(bench):
     b = bench
     r = b.c.post(f"/api/devices/{b.did}/license", files={"file": ("x.lic", b"", "text/plain")})

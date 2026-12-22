@@ -2995,3 +2995,42 @@ modem at, and its current login; otherwise it says to use the console cable.
 **Not yet run on a modem.** What SSH does with a long load (an idle or session timeout, a slower
 answer per line) is not known (Q-74). The file check reads only `interface "…"` / `address
 a.b.c.d/nn` lines; a line that shuts the interface down or changes its route is not detected.
+
+### D-157 The FortiGate license load as the 101F did it on the bench (2026-12-22, v123)
+**Bench, 2026-12-22 (Q-46 answered).** The first license load on a FortiGate 101F through the
+license plan: the unit fetched the file from UNDM's TFTP server and answered (serial and names
+left out)
+
+```
+execute restore manual-license tftp <file> <this PC>
+Please wait...
+Connect to tftp server <this PC> ...
+Get manual contract from tftp server OK.
+FortiGate Manual License is updated
+<hostname> (global) #
+```
+
+It asked **no** question and did **not** restart. Fortinet's documentation (7.2, D-100) warns
+that the command "will overwrite the current license and reboot the system", so UNDM waited for
+that question, found none, and ended the plan **Needs attention** although the license was in
+place.
+
+**Decision.** The license load accepts both ways (`FortiosSshDriver.load_license`):
+- **documented:** the question answered "y", then the restart, as before;
+- **as on the bench:** no question; success only when the whole file was fetched from this PC,
+  the unit printed a line with "Manual License is updated", it is back at its prompt and no
+  error-looking line came. The step says so, quoting that line; no restart is waited for, and the
+  plan's check says the unit is "answering after the license load, without a restart".
+- The words alone are never enough: without the complete fetch the step fails as before.
+- The person still checks the license status on the unit's web page (System → FortiGuard): UNDM
+  does not read it.
+
+The simulated FortiGate in the tests can do either (`license_mode`). Still experimental: one
+unit, one version (the license load on other FortiOS versions may ask the documented question,
+which is still answered).
+
+**The same run, first try:** "Cannot start the TFTP server on 0.0.0.0:69 … Only one usage of
+each socket address": another program held UDP port 69 at that moment (another TFTP program,
+or another UNDM or FieldKit backend in the middle of a file transfer). Three minutes later the
+same plan ran. The message already names the cause; nothing changed.
+
