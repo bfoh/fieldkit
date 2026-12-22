@@ -16,7 +16,11 @@ import { networkCan, overCable } from './where';
  * for a real device with a network address. With Where it runs: Bench address only (D-146) it
  * says where to connect.
  */
-export function LiveSiteHint({ device, via = null }: { device: Device; via?: Via | null }) {
+/** ``configuration`` false (a license, firmware or restart plan): the driver's note on what a
+ *  configuration file does to its network address is left out (D-158). */
+export function LiveSiteHint({ device, via = null, configuration = true }: {
+  device: Device; via?: Via | null; configuration?: boolean;
+}) {
   const policy = usePolicy();
   const drivers = useDrivers();
   if (device.environment === 'simulated' || !device.network_address) return null;
@@ -55,7 +59,7 @@ export function LiveSiteHint({ device, via = null }: { device: Device; via?: Via
           {on ? '' : cable ? ' Otherwise UNDM uses its console cable, if it is connected to this PC.'
             : ` Otherwise UNDM uses its bench address (${device.management_address || 'none'}), if it answers there.`}
         </Text>
-        {note && <Text size="sm">{note}</Text>}
+        {note && configuration && <Text size="sm">{note}</Text>}
       </Stack>
     </Notice>
   );

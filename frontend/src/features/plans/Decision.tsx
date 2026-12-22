@@ -58,14 +58,20 @@ export function DecisionBody({ mode, what, devices, firmwareToApprove, firmwareT
     : second && !(offered && solo) ? (offered ? 'Tick “I am staging alone”, or let a second person approve it.' : 'A second person must approve it.')
       : running && !allowed ? 'Turn the safety switch on first (above).'
         : null;
+  // Approved in this dialog already: a run that then failed is tried again without approving
+  // twice, so its own reason stays on screen (bench, 2026-12-22: the second press showed only
+  // "it is approved").
+  const [approved, setApproved] = useState(false);
   const go = useAction(async () => {
-    if (approving) {
+    if (approving && !approved) {
       const call = () => approve(firmwareToApprove ? windowBody(win) : undefined);
       await (second && solo ? approveAlone(call) : call());
+      setApproved(true);
     }
     if (running) await run();
   }, running ? done.run : done.approve, { errorInDialog: true });
-  const label = readOnly && mode === 'run' ? 'Run dry run' : DECISION_LABEL[mode];
+  const label = readOnly && mode === 'run' ? 'Run dry run'
+    : approved && running ? DECISION_LABEL.run : DECISION_LABEL[mode];
   return (
     <Stack>
       {what}

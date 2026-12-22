@@ -103,7 +103,7 @@ function Actions({ dep, onRunning }: { dep: Deployment; onRunning: (running: boo
         firmwareToApprove={firmware && waits} firmwareToRun={firmware} maker={dep.created_by}
         approve={(w) => api.approveDeployment(dep.id, firmware ? w : undefined)} run={() => api.executeDeployment(dep.id)}
         done={{ approve: 'Plan approved: it can run now', run: 'Run started on the server; the events below show each step' }}
-        extra={<>{targetDevices.map((x) => <LiveSiteHint key={x.id} device={x} />)}</>}
+        extra={<>{targetDevices.map((x) => <LiveSiteHint key={x.id} device={x} configuration={dep.kind === 'configuration'} />)}</>}
         onDone={() => { if (mode !== 'approve') setStarted(true); }} />
       {confirmDialog}
       {deleteDialog}
