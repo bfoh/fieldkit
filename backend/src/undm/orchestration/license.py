@@ -60,8 +60,9 @@ class LicenseOrchestrator(DeploymentOrchestrator):
         if facts.ok:
             t.observed_serial = facts.data.serial_number
         self._emit(dep, stage, "ok", f"the device answers; the load sends "
-                   f"'{t.driver.license_command}' and the unit restarts with the license "
-                   f"('{t.checkpoint_label or 'license'}')", t)
+                   f"'{t.driver.license_command}' and the unit takes the license "
+                   f"('{t.checkpoint_label or 'license'}'); it may restart (on the bench it did "
+                   "not, D-157)", t)
         return True
 
     def _preview(self, dep: Deployment) -> bool:

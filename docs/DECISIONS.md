@@ -3029,8 +3029,27 @@ The simulated FortiGate in the tests can do either (`license_mode`). Still exper
 unit, one version (the license load on other FortiOS versions may ask the documented question,
 which is still answered).
 
+**Bench with v123, 2026-12-22 09:42 UTC:** the same plan on the same 101F (FortiOS v7.2.7)
+ended **succeeded**: the line quoted, the unit answering at its bench address at the first
+attempt with the same serial number, its facts read. The preview no longer says the unit
+restarts; it says it may (v124).
+
 **The same run, first try:** "Cannot start the TFTP server on 0.0.0.0:69 … Only one usage of
 each socket address": another program held UDP port 69 at that moment (another TFTP program,
 or another UNDM or FieldKit backend in the middle of a file transfer). Three minutes later the
 same plan ran. The message already names the cause; nothing changed.
+
+### D-158 Approve and run tried again after a refused run does not approve twice (2026-12-22, v124)
+**Bench, 2026-12-22.** In Approve and run, the approval went through and the run was then
+refused (the reason shown in the dialog). Pressing Approve and run again approved again: the
+server refused that ("This plan is not waiting for approval: it is approved") and the dialog
+showed only that, so the run's own reason was gone and nothing could be retried from there.
+
+**Decision.** The dialog remembers that it approved the plan: a second press only runs it, and
+its button then reads **Run**. The server's rules are unchanged.
+
+In the same dialog, a license (or firmware, restart) plan no longer shows the driver's note on
+what a configuration file does to the unit's network address (the FortiGate's "the base file
+gives an address only to the mgmt port…"): it was about configuration plans only
+(`LiveSiteHint configuration`).
 

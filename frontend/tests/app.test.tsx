@@ -581,6 +581,31 @@ describe('staging plan', () => {
     expect(calls.some((c) => c.url === '/api/staging-plans/sp1/approve' && c.init?.method === 'POST')).toBe(true);
   });
 
+  it('a run refused after the approval is tried again without approving twice (D-158)', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const calls: { url: string; init?: RequestInit }[] = [];
+    let runs = 0;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      const key = url.replace(/^\/api/, '').split('?')[0];
+      if (key === '/staging-plans/sp1/execute' && ++runs === 1) {
+        return new Response(JSON.stringify({ error: 'The refusal of the first run' }), { status: 409 });
+      }
+      const body = key === '/staging-plans/sp1' ? { staging_id: 'sp1', steps: [step(1, 'awaiting_approval')] }
+        : key.startsWith('/staging-plans/sp1/') ? { staging_id: 'sp1', steps: [step(1, 'ready')] } : [];
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }));
+    renderAt('/plans/staging/sp1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve and run…' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Approve and run' }));
+    expect(await within(dialog).findByText('The refusal of the first run')).toBeInTheDocument();
+    // Approved already: the button now only runs, and the second press does not approve again.
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Run' }));
+    await vi.waitFor(() => expect(runs).toBe(2));
+    expect(calls.filter((c) => c.url === '/api/staging-plans/sp1/approve').length).toBe(1);
+  });
+
   it('says why the site step did not run', async () => {
     mockApi({ '/staging-plans/sp1': { staging_id: 'sp1', steps: [step(1, 'recovery_required'), step(2, 'cancelled')] } });
     renderAt('/plans/staging/sp1');
