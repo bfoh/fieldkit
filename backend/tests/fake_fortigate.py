@@ -68,6 +68,11 @@ class FakeFortiGate:
     cfg_save: str = "automatic"  # 'get system global' value (bench: automatic)
     progress_marks: bool = False  # fetch in the background, printing '#' marks (bench)
     fetch_delay: float = 0.0      # seconds per received block, to slow the fetch down
+    # "documented": the license load asks Fortinet's question and restarts (synthetic);
+    # "bench": as the 101F did on 2026-12-22 (D-157): it fetches the file at once, says
+    # "FortiGate Manual License is updated" and is back at its prompt, without a restart.
+    license_mode: str = "documented"
+    license_fetch: bool = True  # False: says the words without fetching the file
     # Observations.
     commands: list[str] = field(default_factory=list)
     keys: list[str] = field(default_factory=list)
@@ -168,6 +173,14 @@ class FakeFortiGate:
         m = re.match(r"execute restore manual-license tftp (\S+) (\S+)$", text)
         if m:  # wording after Fortinet's documented warning (synthetic)
             self._args = [m.group(1), m.group(2)]
+            if self.license_mode == "bench":  # the bench's transcript (D-157)
+                self._out += (f"Please wait...\r\n\r\nConnect to tftp server {m.group(2)} ..."
+                              "\r\n\r\n\r\n")
+                if self.license_fetch:
+                    self.license = self._fetch(*self._args)
+                self._out += ("Get manual contract from tftp server OK.\r\nFortiGate Manual "
+                              "License is updated\r\n\r\n" + self.prompt_text())
+                return
             self._ask("license", "This operation will overwrite the current license and "
                                  "reboot the system!\r\nDo you want to continue? (y/n)")
             return
